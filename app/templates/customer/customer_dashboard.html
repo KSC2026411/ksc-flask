@@ -1,256 +1,665 @@
 {% extends "customer/base_customer.html" %}
 {% block title %}Customer Dashboard{% endblock %}
 {% block customer_content %}
+
 <style>
-.customer-dashboard{width:100%;max-width:1600px;margin:auto}
-.dashboard-header{background:linear-gradient(135deg,#0b1f3a,#123b66);color:white;padding:35px;border-radius:24px;margin-bottom:35px;box-shadow:0 15px 40px rgba(0,0,0,.18)}
-.dashboard-header h1{font-size:42px;font-weight:800;margin-bottom:10px}
-.dashboard-header p{font-size:19px;opacity:.9}
-.action-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
-.action-btns a{font-weight:700;padding:12px 22px;border-radius:10px}
-.stats-card{border:0;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,.12);min-height:150px}
-.stats-card .card-body{padding:30px}
-.stats-title{font-size:17px;color:#667085;font-weight:700;margin-bottom:15px}
-.stats-number{font-size:45px;font-weight:900}
-.quick-card{border:0;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,.12);height:100%}
-.quick-card .card-body{padding:25px}
-.quick-title{font-size:24px;font-weight:800;margin-bottom:20px}
-.quick-link{display:flex;align-items:center;gap:12px;text-decoration:none;color:#172033;font-size:17px;font-weight:700;padding:12px;border-radius:12px;margin-bottom:10px;background:#f5f7fa}
-.quick-link:hover{background:#e8eef7}
-.section-card{border:0;border-radius:20px;box-shadow:0 8px 25px rgba(0,0,0,.12);overflow:hidden;margin-bottom:35px}
-.section-header{background:#0b1f3a;color:white;padding:22px 30px}
-.section-header h2{font-size:26px;font-weight:800;margin:0}
-.section-body{padding:30px}
-.announcement-card{border:1px solid #dce3ec;border-radius:16px;padding:22px;margin-bottom:15px;background:white;cursor:pointer;transition:.2s}
-.announcement-card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
-.announcement-title{font-size:22px;font-weight:800;color:#172033}
-.announcement-date{font-size:14px;color:#667085;margin-top:10px}
-.announcement-link{margin-top:12px;color:#0d6efd;font-weight:700}
-#announcementModal .modal-content{border-radius:20px;overflow:hidden}
-#announcementModal .modal-header{background:#0b1f3a;color:white}
-#announcementModal .modal-body{font-size:18px;line-height:1.7;padding:30px}
-@media(max-width:768px){
-.dashboard-header{padding:25px}
-.dashboard-header h1{font-size:30px}
-.dashboard-header p{font-size:16px}
-.action-btns a{width:100%;text-align:center}
-.stats-number{font-size:36px}
-.section-body{padding:20px}
-}
+    .customer-dashboard {
+        width: 100%;
+        max-width: 1600px;
+        margin: 0 auto;
+        padding: 30px 25px 45px;
+        border-radius: 24px;
+        background:
+            linear-gradient(
+                rgba(9, 27, 51, 0.82),
+                rgba(9, 27, 51, 0.82)
+            ),
+            url("{{ url_for('static', filename='images/schedule-pickup-bg.png') }}")
+            center center / cover no-repeat;
+        background-attachment: fixed;
+    }
+
+    .dashboard-header {
+        background: linear-gradient(135deg, #0b1f3a, #123b66);
+        color: white;
+        padding: 35px;
+        border-radius: 24px;
+        margin-bottom: 35px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.18);
+    }
+
+    .dashboard-header h1 {
+        font-size: 42px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .dashboard-header p {
+        font-size: 19px;
+        opacity: 0.9;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 25px;
+    }
+
+    .action-btns a {
+        font-weight: 700;
+        padding: 12px 22px;
+        border-radius: 10px;
+    }
+
+    .stats-card {
+        border: 0;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        min-height: 150px;
+    }
+
+    .stats-card .card-body {
+        padding: 30px;
+    }
+
+    .stats-title {
+        font-size: 17px;
+        color: #667085;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .stats-number {
+        font-size: 45px;
+        font-weight: 900;
+    }
+
+    .quick-card {
+        border: 0;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        height: 100%;
+    }
+
+    .quick-card .card-body {
+        padding: 25px;
+    }
+
+    .quick-title {
+        font-size: 24px;
+        font-weight: 800;
+        margin-bottom: 20px;
+    }
+
+    .quick-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: #172033;
+        font-size: 17px;
+        font-weight: 700;
+        padding: 12px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+        background: #f5f7fa;
+        transition: background 0.2s ease;
+    }
+
+    .quick-link:hover {
+        background: #e8eef7;
+    }
+
+    .section-card {
+        border: 0;
+        border-radius: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        overflow: hidden;
+        margin-bottom: 35px;
+    }
+
+    .section-header {
+        background: #0b1f3a;
+        color: white;
+        padding: 22px 30px;
+    }
+
+    .section-header h2 {
+        font-size: 26px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .section-body {
+        padding: 30px;
+    }
+
+    .announcement-card {
+        border: 1px solid #dce3ec;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 15px;
+        background: white;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .announcement-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .announcement-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #172033;
+    }
+
+    .announcement-date {
+        font-size: 14px;
+        color: #667085;
+        margin-top: 10px;
+    }
+
+    .announcement-link {
+        margin-top: 12px;
+        color: #0d6efd;
+        font-weight: 700;
+    }
+
+    #announcementModal .modal-content {
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    #announcementModal .modal-header {
+        background: #0b1f3a;
+        color: white;
+    }
+
+    #announcementModal .modal-body {
+        font-size: 18px;
+        line-height: 1.7;
+        padding: 30px;
+    }
+
+    #ai-button {
+        position: fixed;
+        right: 25px;
+        bottom: 25px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: #0b1f3a;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        z-index: 9998;
+    }
+
+    #ai-chat-widget {
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        width: 360px;
+        max-width: calc(100% - 30px);
+        background: white;
+        border-radius: 18px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+        z-index: 9999;
+        overflow: hidden;
+    }
+
+    .ai-chat-header {
+        background: #0b1f3a;
+        color: white;
+        padding: 15px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .ai-chat-header button {
+        background: none;
+        border: 0;
+        color: white;
+        cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+        .customer-dashboard {
+            padding: 20px 12px 30px;
+            background-attachment: scroll;
+        }
+
+        .dashboard-header {
+            padding: 25px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 30px;
+        }
+
+        .dashboard-header p {
+            font-size: 16px;
+        }
+
+        .action-btns a {
+            width: 100%;
+            text-align: center;
+        }
+
+        .stats-number {
+            font-size: 36px;
+        }
+
+        .section-body {
+            padding: 20px;
+        }
+
+        .section-header {
+            padding: 18px 20px;
+        }
+
+        .section-header h2 {
+            font-size: 21px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .customer-dashboard {
+            padding: 12px 8px 25px;
+        }
+
+        .dashboard-header h1 {
+            font-size: 26px;
+        }
+
+        #ai-chat-widget {
+            width: calc(100% - 30px);
+            right: 15px;
+        }
+    }
 </style>
+
 <div class="customer-dashboard">
-<div class="dashboard-header">
-<h1>Welcome back, {{ current_user.first_name }} 👋</h1>
-<p>Manage your shipments, track deliveries, and stay updated with KSC LOGISTICS.</p>
-<div class="action-btns">
-<a href="{{ url_for('main.schedule') }}" class="btn btn-warning">🚢 Schedule Shipment</a>
-<a href="{{ url_for('main.track') }}" class="btn btn-light">📍 Track Package</a>
+
+    <div class="dashboard-header">
+        <h1>Welcome back, {{ current_user.first_name }} 👋</h1>
+
+        <p>
+            Manage your shipments, track deliveries, and stay updated
+            with KSC LOGISTICS.
+        </p>
+
+        <div class="action-btns">
+            <a href="{{ url_for('main.schedule') }}" class="btn btn-warning">
+                🚢 Schedule Shipment
+            </a>
+
+            <a href="{{ url_for('main.track') }}" class="btn btn-light">
+                📍 Track Package
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="stats-title">📦 Total Packages</div>
+                    <div class="stats-number">{{ total_packages }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="stats-title">🚢 In Transit</div>
+                    <div class="stats-number text-primary">
+                        {{ in_transit_packages }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="stats-title">⏳ Pending</div>
+                    <div class="stats-number text-warning">
+                        {{ pending_deliveries }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stats-card">
+                <div class="card-body">
+                    <div class="stats-title">✅ Delivered</div>
+                    <div class="stats-number text-success">
+                        {{ delivered_packages }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card quick-card mb-4">
+        <div class="card-body">
+
+            <div class="quick-title">Quick Actions</div>
+
+            <a href="{{ url_for('main.schedule') }}" class="quick-link">
+                🚢 Create New Shipment
+            </a>
+
+            <a href="{{ url_for('main.track') }}" class="quick-link">
+                📍 Track Package
+            </a>
+
+            <a href="{{ url_for('main.change_password') }}" class="quick-link">
+                🔐 Change Password
+            </a>
+
+            <a href="#" class="quick-link">
+                💬 Contact Support
+            </a>
+
+        </div>
+    </div>
+
+    <div class="card section-card">
+
+        <div class="section-header">
+            <h2>📢 Latest Announcements</h2>
+        </div>
+
+        <div class="section-body">
+
+            {% if announcements %}
+                {% for a in announcements %}
+
+                    <div
+                        class="announcement-card"
+                        data-bs-toggle="modal"
+                        data-bs-target="#announcementModal"
+                        onclick="openAnnouncement(this)"
+                        data-title="{{ a.title|e }}"
+                        data-message="{{ a.message|e }}"
+                        data-date="{{ a.created_at.strftime('%B %d, %Y') }}"
+                    >
+                        <div class="announcement-title">
+                            {{ a.title }}
+                        </div>
+
+                        <div class="announcement-date">
+                            Posted {{ a.created_at.strftime('%B %d, %Y') }}
+                        </div>
+
+                        <div class="announcement-link">
+                            Read full announcement →
+                        </div>
+                    </div>
+
+                {% endfor %}
+            {% else %}
+                <p class="text-muted">No announcements available.</p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="card section-card">
+
+        <div class="section-header d-flex justify-content-between align-items-center">
+            <h2>📦 Recent Shipments</h2>
+
+            <a href="{{ url_for('main.my_packages') }}" class="btn btn-light">
+                View All
+            </a>
+        </div>
+
+        <div class="section-body">
+
+            {% if packages %}
+
+                <div class="row g-4">
+
+                    {% for p in packages %}
+
+                        <div class="col-lg-4 col-md-6">
+                            <div class="card shadow-sm border-0 rounded-4 h-100">
+
+                                <div class="card-body p-4">
+
+                                    <div class="d-flex justify-content-between align-items-start mb-3">
+                                        <div>
+                                            <h5 class="fw-bold text-primary mb-1">
+                                                {{ p.tracking_number }}
+                                            </h5>
+                                        </div>
+
+                                        {% if p.status and "delivered" in p.status.lower() %}
+                                            <span class="badge bg-success">
+                                                Delivered
+                                            </span>
+                                        {% elif p.status and "transit" in p.status.lower() %}
+                                            <span class="badge bg-info">
+                                                In Transit
+                                            </span>
+                                        {% elif p.status and "pending" in p.status.lower() %}
+                                            <span class="badge bg-warning text-dark">
+                                                Pending
+                                            </span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">
+                                                {{ p.status }}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+
+                                    <hr>
+
+                                    <p class="mb-2">
+                                        <strong>Created:</strong><br>
+                                        {{ p.created_at.strftime('%B %d, %Y') }}
+                                    </p>
+
+                                    <p class="mb-3">
+                                        <strong>Expected Delivery:</strong><br>
+
+                                        {% if p.expected_delivery %}
+                                            {{ p.expected_delivery.strftime('%B %d, %Y') }}
+                                        {% elif p.status and "delivered" in p.status.lower() %}
+                                            Delivered
+                                        {% elif p.status and "transit" in p.status.lower() %}
+                                            Estimating delivery...
+                                        {% else %}
+                                            Awaiting shipment
+                                        {% endif %}
+                                    </p>
+
+                                    <a
+                                        href="{{ url_for('main.track_public', tracking_number=p.tracking_number) }}"
+                                        class="btn btn-primary w-100"
+                                    >
+                                        📍 Track Shipment
+                                    </a>
+
+                                </div>
+                            </div>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+                <p class="text-muted">
+                    You do not have any shipments yet.
+                </p>
+            {% endif %}
+
+        </div>
+    </div>
+
 </div>
-</div>
-<div class="row g-4 mb-4">
-<div class="col-md-3">
-<div class="card stats-card">
-<div class="card-body">
-<div class="stats-title">📦 Total Packages</div>
-<div class="stats-number">{{ total_packages }}</div>
-</div>
-</div>
-</div>
-<div class="col-md-3">
-<div class="card stats-card">
-<div class="card-body">
-<div class="stats-title">🚢 In Transit</div>
-<div class="stats-number text-primary">{{ in_transit_packages }}</div>
-</div>
-</div>
-</div>
-<div class="col-md-3">
-<div class="card stats-card">
-<div class="card-body">
-<div class="stats-title">⏳ Pending</div>
-<div class="stats-number text-warning">{{ pending_deliveries }}</div>
-</div>
-</div>
-</div>
-<div class="col-md-3">
-<div class="card stats-card">
-<div class="card-body">
-<div class="stats-title">✅ Delivered</div>
-<div class="stats-number text-success">{{ delivered_packages }}</div>
-</div>
-</div>
-</div>
-</div>
-<div class="card quick-card mb-4">
-<div class="card-body">
-<div class="quick-title">Quick Actions</div>
-<a href="{{ url_for('main.schedule') }}" class="quick-link">🚢 Create New Shipment</a>
-<a href="{{ url_for('main.track') }}" class="quick-link">📍 Track Package</a>
-<a href="{{ url_for('main.change_password') }}" class="quick-link">🔐 Change Password</a>
-<a href="#" class="quick-link">💬 Contact Support</a>
-</div>
-</div>
-<div class="card section-card">
-<div class="section-header">
-<h2>📢 Latest Announcements</h2>
-</div>
-<div class="section-body">
-{% if announcements %}
-{% for a in announcements %}
-<div class="announcement-card" data-bs-toggle="modal" data-bs-target="#announcementModal" onclick="openAnnouncement(this)" data-title="{{ a.title|e }}" data-message="{{ a.message|e }}" data-date="{{ a.created_at.strftime('%B %d, %Y') }}">
-<div class="announcement-title">{{ a.title }}</div>
-<div class="announcement-date">Posted {{ a.created_at.strftime('%B %d, %Y') }}</div>
-<div class="announcement-link">Read full announcement →</div>
-</div>
-{% endfor %}
-{% else %}
-<p class="text-muted">No announcements available.</p>
-{% endif %}
-</div>
-</div>
-<div class="card section-card">
-<div class="section-header d-flex justify-content-between align-items-center">
-<h2>📦 Recent Shipments</h2>
-<a href="{{ url_for('main.my_packages') }}" class="btn btn-light">View All</a>
-</div>
-<div class="section-body">
-{% if packages %}
-<div class="row g-4">
-{% for p in packages %}
-<div class="col-lg-4 col-md-6">
-<div class="card shadow-sm border-0 rounded-4 h-100">
-<div class="card-body p-4">
-<div class="d-flex justify-content-between align-items-start mb-3">
-<div>
-<h5 class="fw-bold text-primary mb-1">{{ p.tracking_number }}</h5>
-</div>
-{% if p.status and "delivered" in p.status.lower() %}
-<span class="badge bg-success">Delivered</span>
-{% elif p.status and "transit" in p.status.lower() %}
-<span class="badge bg-info">In Transit</span>
-{% elif p.status and "pending" in p.status.lower() %}
-<span class="badge bg-warning text-dark">Pending</span>
-{% else %}
-<span class="badge bg-secondary">{{ p.status }}</span>
-{% endif %}
-</div>
-<hr>
-<p class="mb-2"><strong>Created:</strong><br>{{ p.created_at.strftime('%B %d, %Y') }}</p>
-<p class="mb-3"><strong>Expected Delivery:</strong><br>
-{% if p.expected_delivery %}
-{{ p.expected_delivery.strftime('%B %d, %Y') }}
-{% elif p.status and "delivered" in p.status.lower() %}
-Delivered
-{% elif p.status and "transit" in p.status.lower() %}
-Estimating delivery...
-{% else %}
-Awaiting shipment
-{% endif %}
-</p>
-<a href="{{ url_for('main.track_public', tracking_number=p.tracking_number) }}" class="btn btn-primary w-100">
-📍 Track Shipment
-</a>
-</div>
-</div>
-</div>
-{% endfor %}
-</div>
-{% else %}
-<p class="text-muted">You do not have any shipments yet.</p>
-{% endif %}
-</div>
-</div>
-</div>
+
 <div class="modal fade" id="announcementModal" tabindex="-1">
-<div class="modal-dialog modal-dialog-centered">
-<div class="modal-content">
-<div class="modal-header">
-<h5 class="modal-title" id="announcementTitle">Announcement</h5>
-<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="announcementTitle">
+                    Announcement
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                    aria-label="Close"
+                ></button>
+            </div>
+
+            <div class="modal-body" id="announcementBody"></div>
+
+            <div class="modal-footer">
+                <small id="announcementDate"></small>
+            </div>
+
+        </div>
+    </div>
 </div>
-<div class="modal-body" id="announcementBody"></div>
-<div class="modal-footer">
-<small id="announcementDate"></small>
+
+<div id="ai-button" onclick="toggleChat()" aria-label="Open KSC Assistant">
+    🤖
 </div>
+
+<div id="ai-chat-widget">
+
+    <div class="ai-chat-header">
+        <span>🤖 KSC Assistant</span>
+
+        <button onclick="toggleChat()" aria-label="Close chat">
+            ✖
+        </button>
+    </div>
+
+    <div
+        id="ai-chat-body"
+        style="height:260px; overflow:auto; padding:15px;"
+    ></div>
+
+    <div style="display:flex; border-top:1px solid #ddd;">
+
+        <input
+            id="ai-question"
+            class="form-control border-0"
+            placeholder="Ask about your shipment..."
+            onkeydown="if(event.key === 'Enter') sendMessage()"
+        >
+
+        <button class="btn btn-primary" onclick="sendMessage()">
+            Send
+        </button>
+
+    </div>
 </div>
-</div>
-</div>
-<div id="ai-button" onclick="toggleChat()">
-🤖
-</div>
-<div id="ai-chat-widget" style="display:none;position:fixed;bottom:20px;right:20px;width:360px;background:white;border-radius:18px;box-shadow:0 10px 40px rgba(0,0,0,.25);z-index:9999;overflow:hidden">
-<div style="background:#0b1f3a;color:white;padding:15px;font-weight:700;display:flex;justify-content:space-between">
-<span>🤖 KSC Assistant</span>
-<button onclick="toggleChat()" style="background:none;border:0;color:white">✖</button>
-</div>
-<div id="ai-chat-body" style="height:260px;overflow:auto;padding:15px"></div>
-<div style="display:flex;border-top:1px solid #ddd">
-<input id="ai-question" class="form-control border-0" placeholder="Ask about your shipment..." onkeydown="if(event.key==='Enter')sendMessage()">
-<button class="btn btn-primary" onclick="sendMessage()">Send</button>
-</div>
-</div>
-<style>
-#ai-button{
-position:fixed;
-right:25px;
-bottom:25px;
-width:60px;
-height:60px;
-border-radius:50%;
-background:#0b1f3a;
-color:white;
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:30px;
-cursor:pointer;
-box-shadow:0 8px 25px rgba(0,0,0,.25);
-z-index:9998
-}
-@media(max-width:576px){
-#ai-chat-widget{
-width:calc(100% - 30px)!important;
-right:15px!important;
-}
-}
-</style>
+
 <script>
-function openAnnouncement(element){
-document.getElementById("announcementTitle").innerText=element.dataset.title;
-document.getElementById("announcementBody").innerText=element.dataset.message;
-document.getElementById("announcementDate").innerText="Posted: "+element.dataset.date;
-}
-function toggleChat(){
-const box=document.getElementById("ai-chat-widget");
-if(box.style.display==="none"){
-box.style.display="block";
-}else{
-box.style.display="none";
-}
-}
-async function sendMessage(){
-const input=document.getElementById("ai-question");
-const body=document.getElementById("ai-chat-body");
-const question=input.value.trim();
-if(!question)return;
-body.innerHTML+="<p><strong>You:</strong> "+question+"</p>";
-input.value="";
-try{
-const response=await fetch("/customer/chatbot",{
-method:"POST",
-headers:{
-"Content-Type":"application/json"
-},
-body:JSON.stringify({
-question:question
-})
-});
-const data=await response.json();
-body.innerHTML+="<p><strong>AI:</strong> "+data.answer+"</p>";
-body.scrollTop=body.scrollHeight;
-}catch(error){
-body.innerHTML+="<p class='text-danger'>Unable to connect.</p>";
-}
-}
+    function openAnnouncement(element) {
+        document.getElementById("announcementTitle").innerText =
+            element.dataset.title;
+
+        document.getElementById("announcementBody").innerText =
+            element.dataset.message;
+
+        document.getElementById("announcementDate").innerText =
+            "Posted: " + element.dataset.date;
+    }
+
+    function toggleChat() {
+        const box = document.getElementById("ai-chat-widget");
+
+        if (box.style.display === "none" || box.style.display === "") {
+            box.style.display = "block";
+        } else {
+            box.style.display = "none";
+        }
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById("ai-question");
+        const body = document.getElementById("ai-chat-body");
+        const question = input.value.trim();
+
+        if (!question) return;
+
+        const userMessage = document.createElement("p");
+        const userLabel = document.createElement("strong");
+
+        userLabel.textContent = "You: ";
+        userMessage.appendChild(userLabel);
+        userMessage.appendChild(document.createTextNode(question));
+
+        body.appendChild(userMessage);
+        input.value = "";
+
+        try {
+            const response = await fetch("/customer/chatbot", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    question: question
+                })
+            });
+
+            if (!response.ok) {
+                throw new Error("Chat request failed");
+            }
+
+            const data = await response.json();
+
+            const aiMessage = document.createElement("p");
+            const aiLabel = document.createElement("strong");
+
+            aiLabel.textContent = "AI: ";
+            aiMessage.appendChild(aiLabel);
+            aiMessage.appendChild(
+                document.createTextNode(
+                    data.answer || "I couldn't find an answer."
+                )
+            );
+
+            body.appendChild(aiMessage);
+            body.scrollTop = body.scrollHeight;
+
+        } catch (error) {
+            const errorMessage = document.createElement("p");
+
+            errorMessage.className = "text-danger";
+            errorMessage.textContent =
+                "Unable to connect. Please try again.";
+
+            body.appendChild(errorMessage);
+            body.scrollTop = body.scrollHeight;
+        }
+    }
 </script>
+
 {% endblock %}
