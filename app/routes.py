@@ -558,7 +558,7 @@ def admin_reset_password(user_id):
         temporary_password=temp_password
     )
 
-@main.route("/", methods=["GET", "POST"])
+@main.route("/home", methods=["GET", "POST"])
 def home():
 
     # Use Central Time for holiday calculations
@@ -741,6 +741,24 @@ def view_announcement(id):
         announcement=announcement
     )
 
+@main.route("/")
+def entry():
+
+    # If already logged in, send the user to the correct destination
+    if current_user.is_authenticated:
+
+        if current_user.must_change_password:
+            return redirect(url_for("main.change_password"))
+
+        role = (current_user.role or "").strip().lower()
+
+        if role == "admin":
+            return redirect(url_for("main.admin_dashboard"))
+
+        return redirect(url_for("main.dashboard"))
+
+    # Visitors see the unified entry page
+    return render_template("public/entry.html")
     
 @main.route("/register", methods=["GET", "POST"])
 def register():
@@ -945,7 +963,7 @@ def logout():
     logout_user()
 
     flash("Logged out.", "info")
-    return redirect(url_for("main.home"))
+    return redirect(url_for("main.entry"))
 
 ######                        #######
 ###### CUSTOMER SYSTEM ROUTES #######
