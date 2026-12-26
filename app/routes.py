@@ -7,6 +7,7 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash
 from sqlalchemy.orm import selectinload
 from datetime import datetime, timedelta, date
+from zoneinfo import ZoneInfo
 from flask import current_app, send_from_directory
 from .services.notification_service import notify_user, notify_admins, notify_all_customers
 import json
@@ -95,42 +96,128 @@ def record_auth_attempt(action, status, details, user_id=None):
         db.session.rollback()
         print("AUTH AUDIT LOG ERROR:", repr(e))
 
+
 # -----------------------------------
 # US Federal Holidays
 # -----------------------------------
+
 def get_us_federal_holidays(year):
+
     holidays = {}
-    def add_holiday(day, message):
+
+    def observed_date(day):
+        # Saturday: observed Friday
+        if day.weekday() == 5:
+            return day - timedelta(days=1)
+
+        # Sunday: observed Monday
+        if day.weekday() == 6:
+            return day + timedelta(days=1)
+
+        return day
+
+    def add_holiday(day, message, observe=True):
+
+        if observe:
+            day = observed_date(day)
+
         holidays[day.strftime("%m-%d")] = message
+
     def nth_weekday(month, weekday, n):
+
         first_day = datetime(year, month, 1)
+
         days_until = (weekday - first_day.weekday()) % 7
-        return first_day + timedelta(days=days_until + (n - 1) * 7)
+
+        return first_day + timedelta(
+            days=days_until + (n - 1) * 7
+        )
+
     def last_weekday(month, weekday):
+
         if month == 12:
             last_day = datetime(year, 12, 31)
         else:
             last_day = datetime(year, month + 1, 1) - timedelta(days=1)
+
         days_back = (last_day.weekday() - weekday) % 7
+
         return last_day - timedelta(days=days_back)
-    def observed_date(day):
-        if day.weekday() == 5:
-            return day - timedelta(days=1)
-        if day.weekday() == 6:
-            return day + timedelta(days=1)
-        return day
-    add_holiday(datetime(year, 1, 1), "Happy New Year! 🎉")
-    add_holiday(nth_weekday(1, 0, 3), "Happy Martin Luther King Jr. Day! ✊")
-    add_holiday(nth_weekday(2, 0, 3), "Happy Presidents' Day! 🇺🇸")
-    add_holiday(last_weekday(5, 0), "Happy Memorial Day! 🇺🇸")
-    add_holiday(datetime(year, 6, 19), "Happy Juneteenth! ✊")
-    add_holiday(datetime(year, 7, 4), "Happy Independence Day! 🎆")
-    add_holiday(nth_weekday(9, 0, 1), "Happy Labor Day! 🛠️")
-    add_holiday(nth_weekday(10, 0, 2), "Happy Columbus Day! ⛵")
-    add_holiday(datetime(year, 11, 11), "Happy Veterans Day! 🇺🇸")
-    add_holiday(nth_weekday(11, 3, 4), "Happy Thanksgiving! 🦃")
-    add_holiday(datetime(year, 12, 25), "Merry Christmas! 🎄")
+
+    # New Year's Day
+    add_holiday(
+        datetime(year, 1, 1),
+        "Happy New Year! 🎉"
+    )
+
+    # Martin Luther King Jr. Day
+    add_holiday(
+        nth_weekday(1, 0, 3),
+        "Happy Martin Luther King Jr. Day! ✊",
+        observe=False
+    )
+
+    # Presidents' Day
+    add_holiday(
+        nth_weekday(2, 0, 3),
+        "Happy Presidents' Day! 🇺🇸",
+        observe=False
+    )
+
+    # Memorial Day
+    add_holiday(
+        last_weekday(5, 0),
+        "Happy Memorial Day! 🇺🇸",
+        observe=False
+    )
+
+    # Juneteenth
+    add_holiday(
+        datetime(year, 6, 19),
+        "Happy Juneteenth! ✊"
+    )
+
+    # Independence Day
+    add_holiday(
+        datetime(year, 7, 4),
+        "Happy Independence Day! 🎆"
+    )
+
+    # Labor Day
+    add_holiday(
+        nth_weekday(9, 0, 1),
+        "Happy Labor Day! 🛠️",
+        observe=False
+    )
+
+    # Columbus Day
+    add_holiday(
+        nth_weekday(10, 0, 2),
+        "Happy Columbus Day! ⛵",
+        observe=False
+    )
+
+    # Veterans Day
+    add_holiday(
+        datetime(year, 11, 11),
+        "Happy Veterans Day! 🇺🇸"
+    )
+
+    # Thanksgiving
+    add_holiday(
+        nth_weekday(11, 3, 4),
+        "Happy Thanksgiving! 🦃",
+        observe=False
+    )
+
+    # Christmas
+    add_holiday(
+        datetime(year, 12, 25),
+        "Merry Christmas! 🎄"
+    )
+
     return holidays
+
 
 UPLOAD_FOLDER = os.environ.get(
     "PACKAGE_PHOTO_UPLOAD_FOLDER",
@@ -473,49 +560,54 @@ def admin_reset_password(user_id):
 
 @main.route("/", methods=["GET", "POST"])
 def home():
-    now = datetime.utcnow()
+
+    # Use Central Time for holiday calculations
+    central_time = ZoneInfo("America/Chicago")
+    now = datetime.now(central_time)
+    today = now.date()
+
+    # -----------------------------------
+    # Delete expired announcements
+    # -----------------------------------
     try:
-        # -----------------------------------
-        # Delete expired announcements
-        # -----------------------------------
+        # Use UTC if expires_at is stored in UTC
+        utc_now = datetime.utcnow()
+
         expired = Announcement.query.filter(
             Announcement.expires_at.isnot(None),
-            Announcement.expires_at <= now
+            Announcement.expires_at <= utc_now
         ).all()
+
         for a in expired:
             db.session.delete(a)
+
         db.session.commit()
-        # -----------------------------------
+
         # Fetch active announcements
-        # -----------------------------------
         announcements = Announcement.query.filter(
             Announcement.expires_at.isnot(None),
-            Announcement.expires_at > now
+            Announcement.expires_at > utc_now
         ).order_by(
             Announcement.created_at.desc()
         ).all()
+
     except Exception as e:
         db.session.rollback()
         print("DB ERROR:", e)
         announcements = []
+
     # -----------------------------------
     # Package Search Logic
     # -----------------------------------
     packages = []
     search_query = ""
-    # Handle GET search
+
     if request.method == "GET":
-        search_query = request.args.get(
-            "search",
-            ""
-        ).strip()
-    # Handle POST search
+        search_query = request.args.get("search", "").strip()
+
     elif request.method == "POST":
-        search_query = request.form.get(
-            "search",
-            ""
-        ).strip()
-    # Run package search
+        search_query = request.form.get("search", "").strip()
+
     if search_query:
         try:
             packages = Package.query.filter(
@@ -530,18 +622,26 @@ def home():
             ).order_by(
                 Package.id.desc()
             ).all()
+
             print(f"SEARCH QUERY: {search_query}")
             print(f"PACKAGES FOUND: {len(packages)}")
+
         except Exception as e:
             print("PACKAGE SEARCH ERROR:", e)
             packages = []
+
     # -----------------------------------
-    # Holiday Logic
+    # US Federal Holiday Logic
     # -----------------------------------
-    today = date.today()
     today_str = today.strftime("%m-%d")
+
     us_federal_holidays = get_us_federal_holidays(today.year)
+
     holiday_message = us_federal_holidays.get(today_str)
+
+    print("HOLIDAY DATE:", today_str)
+    print("HOLIDAY MESSAGE:", holiday_message)
+
     # -----------------------------------
     # Render Page
     # -----------------------------------
@@ -553,7 +653,6 @@ def home():
         packages=packages,
         search_query=search_query
     )
-
 
 @main.route("/save-subscription", methods=["POST"])
 @login_required
