@@ -1,23 +1,37 @@
+
 {% extends "customer/base_customer.html" %}
+
 {% block title %}Customer Dashboard{% endblock %}
+
 {% block customer_content %}
 
 <style>
+    /* =========================================
+       CUSTOMER DASHBOARD BACKGROUND
+    ========================================= */
+
     .customer-dashboard {
         width: 100%;
-        max-width: 1600px;
-        margin: 0 auto;
-        padding: 30px 25px 45px;
-        border-radius: 24px;
+        max-width: none;
+        min-height: 100vh;
+        margin: 0;
+        padding: 30px 25px 50px;
+        box-sizing: border-box;
+
         background:
             linear-gradient(
-                rgba(9, 27, 51, 0.82),
-                rgba(9, 27, 51, 0.82)
+                rgba(9, 27, 51, 0.78),
+                rgba(9, 27, 51, 0.78)
             ),
             url("{{ url_for('static', filename='images/schedule-pickup-bg.png') }}")
             center center / cover no-repeat;
+
         background-attachment: fixed;
     }
+
+    /* =========================================
+       DASHBOARD HEADER
+    ========================================= */
 
     .dashboard-header {
         background: linear-gradient(135deg, #0b1f3a, #123b66);
@@ -52,6 +66,10 @@
         border-radius: 10px;
     }
 
+    /* =========================================
+       STATISTICS CARDS
+    ========================================= */
+
     .stats-card {
         border: 0;
         border-radius: 20px;
@@ -74,6 +92,10 @@
         font-size: 45px;
         font-weight: 900;
     }
+
+    /* =========================================
+       QUICK ACTIONS
+    ========================================= */
 
     .quick-card {
         border: 0;
@@ -111,6 +133,10 @@
         background: #e8eef7;
     }
 
+    /* =========================================
+       SECTION CARDS
+    ========================================= */
+
     .section-card {
         border: 0;
         border-radius: 20px;
@@ -135,6 +161,10 @@
         padding: 30px;
     }
 
+    /* =========================================
+       ANNOUNCEMENTS
+    ========================================= */
+
     .announcement-card {
         border: 1px solid #dce3ec;
         border-radius: 16px;
@@ -142,7 +172,7 @@
         margin-bottom: 15px;
         background: white;
         cursor: pointer;
-        transition: 0.2s;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .announcement-card:hover {
@@ -182,7 +212,12 @@
         font-size: 18px;
         line-height: 1.7;
         padding: 30px;
+        overflow-wrap: anywhere;
     }
+
+    /* =========================================
+       AI CHAT BUTTON
+    ========================================= */
 
     #ai-button {
         position: fixed;
@@ -201,6 +236,14 @@
         box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
         z-index: 9998;
     }
+
+    #ai-button:hover {
+        background: #123b66;
+    }
+
+    /* =========================================
+       AI CHAT WINDOW
+    ========================================= */
 
     #ai-chat-widget {
         display: none;
@@ -231,11 +274,37 @@
         border: 0;
         color: white;
         cursor: pointer;
+        font-size: 18px;
     }
+
+    #ai-chat-body {
+        height: 260px;
+        overflow-y: auto;
+        padding: 15px;
+        overflow-wrap: anywhere;
+    }
+
+    #ai-chat-body p {
+        margin-bottom: 12px;
+        line-height: 1.5;
+    }
+
+    #ai-chat-form {
+        display: flex;
+        border-top: 1px solid #ddd;
+    }
+
+    #ai-question {
+        min-width: 0;
+    }
+
+    /* =========================================
+       TABLET AND MOBILE RESPONSIVENESS
+    ========================================= */
 
     @media (max-width: 768px) {
         .customer-dashboard {
-            padding: 20px 12px 30px;
+            padding: 20px 12px 35px;
             background-attachment: scroll;
         }
 
@@ -278,21 +347,43 @@
             padding: 12px 8px 25px;
         }
 
+        .dashboard-header {
+            padding: 20px;
+        }
+
         .dashboard-header h1 {
             font-size: 26px;
+        }
+
+        .quick-card .card-body {
+            padding: 20px;
+        }
+
+        #ai-button {
+            width: 55px;
+            height: 55px;
+            right: 15px;
+            bottom: 15px;
         }
 
         #ai-chat-widget {
             width: calc(100% - 30px);
             right: 15px;
+            bottom: 15px;
         }
     }
 </style>
 
+
 <div class="customer-dashboard">
 
+    <!-- DASHBOARD HEADER -->
+
     <div class="dashboard-header">
-        <h1>Welcome back, {{ current_user.first_name }} 👋</h1>
+
+        <h1>
+            Welcome back, {{ current_user.first_name }} 👋
+        </h1>
 
         <p>
             Manage your shipments, track deliveries, and stay updated
@@ -300,76 +391,118 @@
         </p>
 
         <div class="action-btns">
-            <a href="{{ url_for('main.schedule') }}" class="btn btn-warning">
+
+            <a href="{{ url_for('main.schedule') }}"
+               class="btn btn-warning">
                 🚢 Schedule Shipment
             </a>
 
-            <a href="{{ url_for('main.track') }}" class="btn btn-light">
+            <a href="{{ url_for('main.track') }}"
+               class="btn btn-light">
                 📍 Track Package
             </a>
+
         </div>
+
     </div>
+
+
+    <!-- STATISTICS -->
 
     <div class="row g-4 mb-4">
 
         <div class="col-md-3">
             <div class="card stats-card">
                 <div class="card-body">
-                    <div class="stats-title">📦 Total Packages</div>
-                    <div class="stats-number">{{ total_packages }}</div>
+
+                    <div class="stats-title">
+                        📦 Total Packages
+                    </div>
+
+                    <div class="stats-number">
+                        {{ total_packages }}
+                    </div>
+
                 </div>
             </div>
         </div>
 
+
         <div class="col-md-3">
             <div class="card stats-card">
                 <div class="card-body">
-                    <div class="stats-title">🚢 In Transit</div>
+
+                    <div class="stats-title">
+                        🚢 In Transit
+                    </div>
+
                     <div class="stats-number text-primary">
                         {{ in_transit_packages }}
                     </div>
+
                 </div>
             </div>
         </div>
 
+
         <div class="col-md-3">
             <div class="card stats-card">
                 <div class="card-body">
-                    <div class="stats-title">⏳ Pending</div>
+
+                    <div class="stats-title">
+                        ⏳ Pending
+                    </div>
+
                     <div class="stats-number text-warning">
                         {{ pending_deliveries }}
                     </div>
+
                 </div>
             </div>
         </div>
 
+
         <div class="col-md-3">
             <div class="card stats-card">
                 <div class="card-body">
-                    <div class="stats-title">✅ Delivered</div>
+
+                    <div class="stats-title">
+                        ✅ Delivered
+                    </div>
+
                     <div class="stats-number text-success">
                         {{ delivered_packages }}
                     </div>
+
                 </div>
             </div>
         </div>
 
     </div>
 
+
+    <!-- QUICK ACTIONS -->
+
     <div class="card quick-card mb-4">
+
         <div class="card-body">
 
-            <div class="quick-title">Quick Actions</div>
+            <div class="quick-title">
+                Quick Actions
+            </div>
 
-            <a href="{{ url_for('main.schedule') }}" class="quick-link">
+            <a href="{{ url_for('main.schedule') }}"
+               class="quick-link">
                 🚢 Create New Shipment
             </a>
 
-            <a href="{{ url_for('main.track') }}" class="quick-link">
+            <a href="{{ url_for('main.track') }}"
+               class="quick-link">
                 📍 Track Package
             </a>
 
-            <a href="{{ url_for('main.change_password') }}" class="quick-link">
+            <a href="{{ url_for('main.change_password') }}"
+               class="quick-link">
                 🔐 Change Password
             </a>
 
@@ -378,17 +511,26 @@
             </a>
 
         </div>
+
     </div>
+
+
+    <!-- LATEST ANNOUNCEMENTS -->
 
     <div class="card section-card">
 
         <div class="section-header">
-            <h2>📢 Latest Announcements</h2>
+
+            <h2>
+                📢 Latest Announcements
+            </h2>
+
         </div>
 
         <div class="section-body">
 
             {% if announcements %}
+
                 {% for a in announcements %}
 
                     <div
@@ -400,6 +542,7 @@
                         data-message="{{ a.message|e }}"
                         data-date="{{ a.created_at.strftime('%B %d, %Y') }}"
                     >
+
                         <div class="announcement-title">
                             {{ a.title }}
                         </div>
@@ -411,24 +554,39 @@
                         <div class="announcement-link">
                             Read full announcement →
                         </div>
+
                     </div>
 
                 {% endfor %}
+
             {% else %}
-                <p class="text-muted">No announcements available.</p>
+
+                <p class="text-muted">
+                    No announcements available.
+                </p>
+
             {% endif %}
 
         </div>
+
     </div>
+
+
+    <!-- RECENT SHIPMENTS -->
 
     <div class="card section-card">
 
-        <div class="section-header d-flex justify-content-between align-items-center">
-            <h2>📦 Recent Shipments</h2>
+        <div class="section-header d-flex justify-content-between align-items-center flex-wrap gap-3">
 
-            <a href="{{ url_for('main.my_packages') }}" class="btn btn-light">
+            <h2>
+                📦 Recent Shipments
+            </h2>
+
+            <a href="{{ url_for('main.my_packages') }}"
+               class="btn btn-light">
                 View All
             </a>
+
         </div>
 
         <div class="section-body">
@@ -440,11 +598,13 @@
                     {% for p in packages %}
 
                         <div class="col-lg-4 col-md-6">
+
                             <div class="card shadow-sm border-0 rounded-4 h-100">
 
                                 <div class="card-body p-4">
 
                                     <div class="d-flex justify-content-between align-items-start mb-3">
+
                                         <div>
                                             <h5 class="fw-bold text-primary mb-1">
                                                 {{ p.tracking_number }}
@@ -452,43 +612,69 @@
                                         </div>
 
                                         {% if p.status and "delivered" in p.status.lower() %}
+
                                             <span class="badge bg-success">
                                                 Delivered
                                             </span>
+
                                         {% elif p.status and "transit" in p.status.lower() %}
+
                                             <span class="badge bg-info">
                                                 In Transit
                                             </span>
+
                                         {% elif p.status and "pending" in p.status.lower() %}
+
                                             <span class="badge bg-warning text-dark">
                                                 Pending
                                             </span>
+
                                         {% else %}
+
                                             <span class="badge bg-secondary">
-                                                {{ p.status }}
+                                                {{ p.status or "Unknown" }}
                                             </span>
+
                                         {% endif %}
+
                                     </div>
 
                                     <hr>
 
                                     <p class="mb-2">
+
                                         <strong>Created:</strong><br>
-                                        {{ p.created_at.strftime('%B %d, %Y') }}
+
+                                        {% if p.created_at %}
+                                            {{ p.created_at.strftime('%B %d, %Y') }}
+                                        {% else %}
+                                            Not available
+                                        {% endif %}
+
                                     </p>
 
                                     <p class="mb-3">
+
                                         <strong>Expected Delivery:</strong><br>
 
                                         {% if p.expected_delivery %}
+
                                             {{ p.expected_delivery.strftime('%B %d, %Y') }}
+
                                         {% elif p.status and "delivered" in p.status.lower() %}
+
                                             Delivered
+
                                         {% elif p.status and "transit" in p.status.lower() %}
+
                                             Estimating delivery...
+
                                         {% else %}
+
                                             Awaiting shipment
+
                                         {% endif %}
+
                                     </p>
 
                                     <a
@@ -499,7 +685,9 @@
                                     </a>
 
                                 </div>
+
                             </div>
+
                         </div>
 
                     {% endfor %}
@@ -507,21 +695,34 @@
                 </div>
 
             {% else %}
+
                 <p class="text-muted">
                     You do not have any shipments yet.
                 </p>
+
             {% endif %}
 
         </div>
+
     </div>
 
 </div>
 
-<div class="modal fade" id="announcementModal" tabindex="-1">
+
+<!-- ANNOUNCEMENT MODAL -->
+
+<div class="modal fade"
+     id="announcementModal"
+     tabindex="-1"
+     aria-labelledby="announcementTitle"
+     aria-hidden="true">
+
     <div class="modal-dialog modal-dialog-centered">
+
         <div class="modal-content">
 
             <div class="modal-header">
+
                 <h5 class="modal-title" id="announcementTitle">
                     Announcement
                 </h5>
@@ -530,103 +731,196 @@
                     type="button"
                     class="btn-close btn-close-white"
                     data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
+                    aria-label="Close">
+                </button>
+
             </div>
 
             <div class="modal-body" id="announcementBody"></div>
 
             <div class="modal-footer">
+
                 <small id="announcementDate"></small>
+
             </div>
 
         </div>
+
     </div>
+
 </div>
 
-<div id="ai-button" onclick="toggleChat()" aria-label="Open KSC Assistant">
+
+<!-- AI CHAT BUTTON -->
+
+<button
+    type="button"
+    id="ai-button"
+    onclick="toggleChat()"
+    aria-label="Open KSC Assistant"
+    aria-controls="ai-chat-widget"
+    aria-expanded="false"
+>
     🤖
-</div>
+</button>
 
-<div id="ai-chat-widget">
+
+<!-- AI CHAT WINDOW -->
+
+<div id="ai-chat-widget" aria-label="KSC Assistant">
 
     <div class="ai-chat-header">
-        <span>🤖 KSC Assistant</span>
 
-        <button onclick="toggleChat()" aria-label="Close chat">
+        <span>
+            🤖 KSC Assistant
+        </span>
+
+        <button
+            type="button"
+            onclick="toggleChat()"
+            aria-label="Close chat"
+        >
             ✖
         </button>
+
     </div>
 
-    <div
-        id="ai-chat-body"
-        style="height:260px; overflow:auto; padding:15px;"
-    ></div>
+    <div id="ai-chat-body" aria-live="polite">
+        <p class="text-muted">
+            Hello! How can I help you with your shipment today?
+        </p>
+    </div>
 
-    <div style="display:flex; border-top:1px solid #ddd;">
+    <form id="ai-chat-form">
 
         <input
+            type="text"
             id="ai-question"
             class="form-control border-0"
             placeholder="Ask about your shipment..."
-            onkeydown="if(event.key === 'Enter') sendMessage()"
+            autocomplete="off"
+            required
         >
 
-        <button class="btn btn-primary" onclick="sendMessage()">
+        <button type="submit" class="btn btn-primary">
             Send
         </button>
 
-    </div>
+    </form>
+
 </div>
 
+
 <script>
+    /* =========================================
+       ANNOUNCEMENT MODAL
+    ========================================= */
+
     function openAnnouncement(element) {
-        document.getElementById("announcementTitle").innerText =
-            element.dataset.title;
 
-        document.getElementById("announcementBody").innerText =
-            element.dataset.message;
+        document.getElementById("announcementTitle").textContent =
+            element.dataset.title || "Announcement";
 
-        document.getElementById("announcementDate").innerText =
-            "Posted: " + element.dataset.date;
+        document.getElementById("announcementBody").textContent =
+            element.dataset.message || "";
+
+        document.getElementById("announcementDate").textContent =
+            "Posted: " + (element.dataset.date || "");
     }
 
-    function toggleChat() {
-        const box = document.getElementById("ai-chat-widget");
 
-        if (box.style.display === "none" || box.style.display === "") {
-            box.style.display = "block";
-        } else {
-            box.style.display = "none";
+    /* =========================================
+       CHAT WINDOW OPEN / CLOSE
+    ========================================= */
+
+    function toggleChat() {
+
+        const box = document.getElementById("ai-chat-widget");
+        const button = document.getElementById("ai-button");
+
+        if (!box || !button) return;
+
+        const isOpening = getComputedStyle(box).display === "none";
+
+        box.style.display = isOpening ? "block" : "none";
+
+        button.setAttribute("aria-expanded", String(isOpening));
+
+        if (isOpening) {
+            document.getElementById("ai-question").focus();
         }
     }
 
-    async function sendMessage() {
-        const input = document.getElementById("ai-question");
+
+    /* =========================================
+       ADD CHAT MESSAGE
+    ========================================= */
+
+    function addChatMessage(label, message, className = "") {
+
         const body = document.getElementById("ai-chat-body");
+
+        const paragraph = document.createElement("p");
+        const strong = document.createElement("strong");
+
+        strong.textContent = label + ": ";
+
+        paragraph.appendChild(strong);
+        paragraph.appendChild(
+            document.createTextNode(message)
+        );
+
+        if (className) {
+            paragraph.className = className;
+        }
+
+        body.appendChild(paragraph);
+
+        body.scrollTop = body.scrollHeight;
+    }
+
+
+    /* =========================================
+       SEND CHAT MESSAGE
+    ========================================= */
+
+    async function sendMessage(event) {
+
+        if (event) {
+            event.preventDefault();
+        }
+
+        const input = document.getElementById("ai-question");
         const question = input.value.trim();
 
         if (!question) return;
 
-        const userMessage = document.createElement("p");
-        const userLabel = document.createElement("strong");
+        addChatMessage("You", question);
 
-        userLabel.textContent = "You: ";
-        userMessage.appendChild(userLabel);
-        userMessage.appendChild(document.createTextNode(question));
-
-        body.appendChild(userMessage);
         input.value = "";
+        input.disabled = true;
+
+        const sendButton = document.querySelector(
+            "#ai-chat-form button"
+        );
+
+        sendButton.disabled = true;
+        sendButton.textContent = "Sending...";
 
         try {
+
             const response = await fetch("/customer/chatbot", {
+
                 method: "POST",
+
                 headers: {
                     "Content-Type": "application/json"
                 },
+
                 body: JSON.stringify({
                     question: question
                 })
+
             });
 
             if (!response.ok) {
@@ -635,31 +929,48 @@
 
             const data = await response.json();
 
-            const aiMessage = document.createElement("p");
-            const aiLabel = document.createElement("strong");
-
-            aiLabel.textContent = "AI: ";
-            aiMessage.appendChild(aiLabel);
-            aiMessage.appendChild(
-                document.createTextNode(
-                    data.answer || "I couldn't find an answer."
-                )
+            addChatMessage(
+                "AI",
+                data.answer || "I couldn't find an answer."
             );
 
-            body.appendChild(aiMessage);
-            body.scrollTop = body.scrollHeight;
-
         } catch (error) {
-            const errorMessage = document.createElement("p");
 
-            errorMessage.className = "text-danger";
-            errorMessage.textContent =
-                "Unable to connect. Please try again.";
+            console.error("Chatbot error:", error);
 
-            body.appendChild(errorMessage);
-            body.scrollTop = body.scrollHeight;
+            addChatMessage(
+                "System",
+                "Unable to connect. Please try again.",
+                "text-danger"
+            );
+
+        } finally {
+
+            input.disabled = false;
+
+            sendButton.disabled = false;
+            sendButton.textContent = "Send";
+
+            input.focus();
+
         }
     }
+
+
+    /* =========================================
+       CHAT FORM EVENT
+    ========================================= */
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const chatForm = document.getElementById("ai-chat-form");
+
+        if (chatForm) {
+            chatForm.addEventListener("submit", sendMessage);
+        }
+
+    });
+
 </script>
 
 {% endblock %}
